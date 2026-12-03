@@ -12,3 +12,4 @@
 
 - Brand Scout logic lives in src/lib/brand-scout/engine.ts, shared by the admin server function and the MCP tool — one teardown implementation.
 - MCP server (src/lib/mcp) uses Lovable Cloud OAuth; tools act as the caller under RLS and require admin/analyst role.
+- Brand Scout outreach writing rules (limits, banned phrases, grounding checks) live in src/lib/brand-scout/voice.ts; the engine, admin UI and MCP tool all lint with it — one rule set, so they never disagree.

@@ -8,6 +8,13 @@
       "when": 1794525730992,
       "tag": "0000_create_brand_teardowns",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796264988886,
+      "tag": "0001_brand_teardowns_linkedin_opener_facts",
+      "breakpoints": true
     }
   ]
 }

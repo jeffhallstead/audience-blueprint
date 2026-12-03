@@ -367,8 +367,10 @@ export type Database = {
           dimension_scores: NonNullable<Json>
           email_body: string
           email_subject: string
+          facts_used: NonNullable<Json>
           id: string
           inputs: NonNullable<Json>
+          linkedin_opener: string | null
           model: string | null
           overall_score: number
           pattern_id: string
@@ -386,8 +388,10 @@ export type Database = {
           dimension_scores: NonNullable<Json>
           email_body: string
           email_subject: string
+          facts_used?: NonNullable<Json>
           id?: string
           inputs?: NonNullable<Json>
+          linkedin_opener?: string | null
           model?: string | null
           overall_score: number
           pattern_id: string
@@ -404,8 +408,10 @@ export type Database = {
           dimension_scores?: NonNullable<Json>
           email_body?: string
           email_subject?: string
+          facts_used?: NonNullable<Json>
           id?: string
           inputs?: NonNullable<Json>
+          linkedin_opener?: string | null
           model?: string | null
           overall_score?: number
           pattern_id?: string

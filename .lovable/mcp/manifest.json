@@ -19,7 +19,7 @@
       {
         "name": "run_brand_scout",
         "title": "Run Brand Scout teardown",
-        "description": "Estimate a brand's Publisher Index, diagnose its Publisher Pattern, and draft an outreach email teardown. Saves it to Brand Scout history.",
+        "description": "Estimate a brand's Publisher Index, diagnose its Publisher Pattern, and draft a LinkedIn opener and an outreach email grounded only in the inputs, with the list of facts used. Saves it to Brand Scout history.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -80,6 +80,23 @@
               "description": "Your observations about the brand",
               "type": "string",
               "maxLength": 4000
+            },
+            "contactName": {
+              "default": "",
+              "description": "First name of the person the outreach is written to",
+              "type": "string",
+              "maxLength": 100
+            },
+            "contactRole": {
+              "default": "",
+              "description": "Their title and what they actually own, e.g. 'Brand Marketing Lead UK&I; owns brand, not performance media'. Messages stay inside this remit.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "includeTestLink": {
+              "default": false,
+              "description": "Include the Publisher Test link in the email (default false)",
+              "type": "boolean"
             }
           },
           "required": [

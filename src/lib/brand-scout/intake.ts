@@ -13,5 +13,8 @@ export const intakeShape = {
   heavyPaid: z.boolean().describe("Relies heavily on paid ads"),
   activeCommunity: z.boolean().describe("Has an active community"),
   notes: z.string().trim().max(4000).optional().default("").describe("Your observations about the brand"),
+  contactName: z.string().trim().max(100).optional().default("").describe("First name of the person the outreach is written to"),
+  contactRole: z.string().trim().max(1000).optional().default("").describe("Their title and what they actually own, e.g. 'Brand Marketing Lead UK&I; owns brand, not performance media'. Messages stay inside this remit."),
+  includeTestLink: z.boolean().optional().default(false).describe("Include the Publisher Test link in the email (default false)"),
 };
 export const intake = z.object(intakeShape);
