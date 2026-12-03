@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { deleteTeardown, listTeardowns, runTeardown } from "@/lib/brand-scout/brand-scout.functions";
+import { deleteTeardown, getAboutJeff, listTeardowns, runTeardown, saveAboutJeff } from "@/lib/brand-scout/brand-scout.functions";
 import { getPublisherPattern } from "@/lib/publisher-patterns";
 import { CATEGORIES } from "@/lib/assessment/config";
 import { FACT_SOURCE_LABELS, lintMessages, sourceText, wordCount, type FactSource } from "@/lib/brand-scout/voice";
@@ -39,6 +39,17 @@ export function BrandScoutPanel() {
   const [opener, setOpener] = useState("");
 
   const history = useQuery({ queryKey: ["brand-teardowns"], queryFn: () => list() });
+
+  const loadAbout = useServerFn(getAboutJeff);
+  const saveAbout = useServerFn(saveAboutJeff);
+  const about = useQuery({ queryKey: ["brand-scout-about-jeff"], queryFn: () => loadAbout() });
+  const [aboutDraft, setAboutDraft] = useState("");
+  useEffect(() => { if (about.data) setAboutDraft(about.data.aboutJeff); }, [about.data]);
+  const aboutMutation = useMutation({
+    mutationFn: () => saveAbout({ data: { aboutJeff: aboutDraft } }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["brand-scout-about-jeff"] }); toast.success("About Jeff saved"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   useEffect(() => {
     setSubject(active?.email_subject ?? "");
@@ -75,6 +86,8 @@ export function BrandScoutPanel() {
     ? lintMessages({
         opener, emailBody: body, contactName, includeTestLink: inputs["includeTestLink"] === true,
         sourceText: sourceText({ ...inputs, brandName: active.brand_name, website: active.website ?? "" }),
+        // Checked against the About Jeff text the run used; older teardowns fall back to the current one.
+        aboutJeff: typeof inputs["aboutJeff"] === "string" ? inputs["aboutJeff"] : about.data?.aboutJeff ?? "",
       })
     : { opener: [], email: [] };
   const warn = (list: string[]) => list.length > 0 && (
@@ -124,6 +137,20 @@ export function BrandScoutPanel() {
             <Button className="w-full" disabled={!form.brandName.trim() || mutation.isPending} onClick={() => mutation.mutate()}>
               {mutation.isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Analyzing…</> : "Run teardown"}
             </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle className="font-serif text-base">About Jeff</CardTitle>
+            <p className="text-sm text-muted-foreground">The only things a message may say about you. Every run uses this, at most one line per message.</p>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Label htmlFor="bs-about" className="sr-only">About Jeff</Label>
+            <Textarea id="bs-about" rows={8} maxLength={4000} value={aboutDraft} disabled={!about.data?.canEdit} onChange={(e) => setAboutDraft(e.target.value)} />
+            {about.data && !about.data.canEdit && <p className="text-xs text-muted-foreground">Only admins can edit this.</p>}
+            {about.data?.canEdit && (
+              <Button variant="outline" size="sm" disabled={aboutMutation.isPending || aboutDraft === about.data.aboutJeff} onClick={() => aboutMutation.mutate()}>
+                {aboutMutation.isPending ? "Saving…" : "Save About Jeff"}
+              </Button>)}
           </CardContent>
         </Card>
         <Card>

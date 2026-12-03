@@ -12,7 +12,7 @@ export default defineTool({
     const userId = ctx.getUserId();
     if (!ctx.isAuthenticated() || !userId) throw new ToolError("Not authenticated");
     const supabase = supabaseForUser(ctx);
-    const { assertStaff, generateTeardown } = await import("@/lib/brand-scout/engine");
+    const { assertStaff, generateTeardown, loadAboutJeff } = await import("@/lib/brand-scout/engine");
     try {
       await assertStaff(supabase, userId);
       const t = await generateTeardown(args as never, supabase, userId);
@@ -21,7 +21,7 @@ export default defineTool({
       const facts = ((t.facts_used ?? []) as { fact: string; source: string }[]).map((f) => ({ fact: f.fact, source: f.source }));
       const linkedinOpener = (t.linkedin_opener as string | null) ?? "";
       const { lintMessages, sourceText } = await import("@/lib/brand-scout/voice");
-      const lint = lintMessages({ opener: linkedinOpener, emailBody: t.email_body as string, contactName: args.contactName ?? "", includeTestLink: args.includeTestLink === true, sourceText: sourceText(args) });
+      const lint = lintMessages({ opener: linkedinOpener, emailBody: t.email_body as string, contactName: args.contactName ?? "", includeTestLink: args.includeTestLink === true, sourceText: sourceText(args), aboutJeff: await loadAboutJeff(supabase) });
       const warnings = [...lint.opener.map((m) => `LinkedIn opener: ${m}`), ...lint.email.map((m) => `Email: ${m}`)];
       const result = {
         id: t.id as string, brand: t.brand_name as string, publisherIndex: t.overall_score as number,

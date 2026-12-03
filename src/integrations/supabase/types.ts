@@ -359,6 +359,28 @@ export type Database = {
           },
         ]
       }
+      brand_scout_settings: {
+        Row: {
+          about_jeff: string
+          id: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          about_jeff?: string
+          id?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          about_jeff?: string
+          id?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       brand_teardowns: {
         Row: {
           brand_name: string

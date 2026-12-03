@@ -41,3 +41,27 @@ export const runTeardown = createServerFn({ method: "POST" })
     const { generateTeardown } = await import("./engine");
     return generateTeardown(data, context.supabase, context.userId);
   });
+
+export const getAboutJeff = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireStaff(context as Ctx);
+    const [{ loadAboutJeff }, admin] = await Promise.all([
+      import("./engine"),
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    ]);
+    return { aboutJeff: await loadAboutJeff(context.supabase), canEdit: admin.data === true };
+  });
+
+export const saveAboutJeff = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((i: unknown) => z.object({ aboutJeff: z.string().trim().max(4000) }).parse(i))
+  .handler(async ({ data, context }) => {
+    // Row-level security lets only admins update this row; no row back means the caller is not one.
+    const { data: rows, error } = await context.supabase.from("brand_scout_settings")
+      .update({ about_jeff: data.aboutJeff, updated_by: context.userId, updated_at: new Date().toISOString() })
+      .eq("id", true).select("about_jeff");
+    if (error) throw new Error(error.message);
+    if (!rows?.length) throw new Error("Only admins can edit About Jeff.");
+    return { aboutJeff: data.aboutJeff };
+  });

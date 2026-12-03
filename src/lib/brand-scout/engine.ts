@@ -13,6 +13,9 @@ export async function generateTeardown(data: TeardownInput, supabase: any, userI
 
     const { FACT_SOURCES, OPENER_CLOSE, OPENER_MAX_WORDS, EMAIL_MIN_WORDS, EMAIL_MAX_WORDS, TEST_LINK, BANNED_PHRASES, lintMessages, lintFacts, sourceText } = await import("./voice");
 
+    const aboutJeff = await loadAboutJeff(supabase);
+    const facts = { ...data, aboutJeff };
+
     const schema = z.object({
       scores: z.object({
         audience: z.number(), content: z.number(), distribution: z.number(),
@@ -47,6 +50,14 @@ GROUNDING (the most important rule)
 - First fill factsUsed: every fact the messages rely on, each as { fact, source }, where source is the input field it came from (${FACT_SOURCES.join(", ")}). Quote or closely paraphrase the input. Never cite a field that is empty.
 - Then write the messages. Every sentence that says something about the brand or the person must be supportable by an entry in factsUsed. Jeff's own questions and offers need no fact.
 - If the inputs are thin, write less, not more. A short honest message beats a padded one.
+- Generalizations are claims. A statement about what "most brands", "many chains", "most legacy restaurant turnarounds", "the industry", "your competitors" or "brands like yours" do needs a source in the inputs like any other fact. If the inputs do not say it, leave it out.
+- Do not imply details the inputs do not state. Keep each fact's place, date and people exactly as given, and never fuse two separate facts into one phrase that suggests a link between them. If the input says a brand was founded in Miami in 1972 and a meeting happened at one of its restaurants in 1984, do not write "your Miami-born chain in 1984" or anything else that places the meeting in Miami.
+
+ABOUT JEFF (the only things Jeff may say about himself)
+${aboutJeff || "(empty: make no claims about Jeff)"}
+- Any statement about Jeff's own experience, work, clients or results must come from the ABOUT JEFF block above, kept to what it literally says. Never widen it ("several brands", "many clients", "for years", outcomes, numbers) and never invent anything else about Jeff.
+- Use it sparingly: at most one such statement per message, and only when it is relevant to this person. Most messages need none.
+- If you use one, add it to factsUsed with source "aboutJeff".
 
 WHO YOU ARE WRITING TO
 - If a contact role is given, aim every message at what that person owns. Never write about a part of the business outside their remit (for example, no paid media talk to someone who owns brand, not performance).
@@ -84,7 +95,8 @@ Heavy paid ads (heavyPaid): ${data.heavyPaid ? "yes" : "not seen"}
 Active community (activeCommunity): ${data.activeCommunity ? "yes" : "not seen"}
 Observations (notes): ${data.notes || "none"}
 Contact first name (contactName): ${data.contactName || "not provided"}
-Contact role and remit (contactRole): ${data.contactRole || "not provided"}`;
+Contact role and remit (contactRole): ${data.contactRole || "not provided"}
+About Jeff (aboutJeff): see the ABOUT JEFF block in your instructions`;
 
     const gateway = createLovableAiGatewayProvider(requireLovableApiKey(), undefined, { structuredOutputs: true });
     const tidy = (s: string) => s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').trim();
@@ -93,8 +105,8 @@ Contact role and remit (contactRole): ${data.contactRole || "not provided"}`;
       return { ...r.output, linkedinOpener: tidy(r.output.linkedinOpener), emailBody: tidy(r.output.emailBody) };
     };
     const problems = (o: z.infer<typeof schema>) => {
-      const l = lintMessages({ opener: o.linkedinOpener, emailBody: o.emailBody, contactName: data.contactName, includeTestLink: data.includeTestLink, sourceText: sourceText(data) });
-      return [...l.opener.map((m) => `linkedinOpener: ${m}`), ...l.email.map((m) => `emailBody: ${m}`), ...lintFacts(o.factsUsed, data)];
+      const l = lintMessages({ opener: o.linkedinOpener, emailBody: o.emailBody, contactName: data.contactName, includeTestLink: data.includeTestLink, sourceText: sourceText(data), aboutJeff });
+      return [...l.opener.map((m) => `linkedinOpener: ${m}`), ...l.email.map((m) => `emailBody: ${m}`), ...lintFacts(o.factsUsed, facts)];
     };
     let out: z.infer<typeof schema>;
     try {
@@ -120,7 +132,8 @@ Contact role and remit (contactRole): ${data.contactRole || "not provided"}`;
       brand_name: brandName,
       website: website || null,
       vertical,
-      inputs: rest as never,
+      // The About Jeff text in force for this run is kept with it, so later edits do not change old checks.
+      inputs: { ...rest, aboutJeff } as never,
       overall_score: overall,
       dimension_scores: dimensions as never,
       pattern_id: out.patternId,
@@ -134,6 +147,12 @@ Contact role and remit (contactRole): ${data.contactRole || "not provided"}`;
     }).select("*").single();
     if (error) throw new Error(`Generated, but could not be saved: ${error.message}`);
     return saved;
+}
+
+/** The shared About Jeff block: the only source for claims Jeff makes about himself. */
+export async function loadAboutJeff(supabase: any): Promise<string> {
+  const { data } = await supabase.from("brand_scout_settings").select("about_jeff").maybeSingle();
+  return typeof data?.about_jeff === "string" ? data.about_jeff.trim() : "";
 }
 
 /** Throws unless the user is an admin or analyst. */

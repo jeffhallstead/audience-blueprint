@@ -2,11 +2,16 @@
 import { describe, expect, it } from "bun:test";
 import { lintFacts, lintMessages, OPENER_CLOSE } from "./voice";
 
+const aboutJeff = `- Writes The Branded Entertainment Brief, a weekly newsletter on how brands invest in entertainment.
+- Helps consumer brands build content strategies around branded entertainment, and designs and installs in-house media engines (AI workflows, content databases, production pipelines).
+- Worked with Robin Wright to create and launch Pillow Talk, a YouTube series that extended the mission of Pour Les Femmes, the fashion brand she co-founded.
+- Based in Los Angeles.`;
+
 const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
 const source = "Sold in Publix, Target expansion upcoming. IG 150k";
 const goodOpener = `Ali, the Moe's creator campaign was a smart way to show the brand in the wild. I'm curious what carries that personality between launches. ${OPENER_CLOSE}`;
 const goodEmail = `Hi Ali,\n\n${words(95)}\n\nJeff`;
-const lint = (o = {}) => lintMessages({ opener: goodOpener, emailBody: goodEmail, contactName: "Ali", includeTestLink: false, sourceText: source, ...o });
+const lint = (o = {}) => lintMessages({ opener: goodOpener, emailBody: goodEmail, contactName: "Ali", includeTestLink: false, sourceText: source, aboutJeff, ...o });
 
 describe("Brand Scout writing rules", () => {
   it("accepts a clean opener and email", () => {
@@ -49,6 +54,32 @@ describe("Brand Scout writing rules", () => {
     expect(lint({ emailBody: withLink }).email.join(" ")).toContain("switched off");
     expect(lint({ emailBody: withLink, includeTestLink: true }).email).toEqual([]);
     expect(lint({ includeTestLink: true }).email.join(" ")).toContain("missing the Publisher Test link");
+  });
+  it("flags the newly banned phrases", () => {
+    for (const p of ["massive", "total sense", "game-changer", "owned media asset"])
+      expect(lint({ emailBody: `That is a ${p} for you. ${words(95)}\n\nJeff` }).email.join(" ")).toContain(`"${p}"`);
+  });
+  it("flags claims about Jeff that are not in About Jeff", () => {
+    const r = lint({ emailBody: `I have helped several consumer brands build sustainable content engines. ${words(95)}\n\nJeff` }).email.join(" ");
+    expect(r).toContain("not in About Jeff");
+    expect(lint({ emailBody: `I've seen this play out at restaurant groups. ${words(95)}\n\nJeff` }).email.join(" ")).toContain("not in About Jeff");
+  });
+  it("allows one claim about Jeff that matches About Jeff, but not two", () => {
+    const one = "I worked with Robin Wright to create and launch Pillow Talk, a YouTube series for Pour Les Femmes.";
+    expect(lint({ emailBody: `${one} ${words(95)}\n\nJeff` }).email).toEqual([]);
+    const two = `${one} I write The Branded Entertainment Brief, a weekly newsletter.`;
+    expect(lint({ emailBody: `${two} ${words(90)}\n\nJeff` }).email.join(" ")).toContain("more than one claim about Jeff");
+  });
+  it("flags 'most brands'-style generalizations unless the inputs say them", () => {
+    for (const g of ["Most brands stop there.", "Most legacy restaurant turnarounds lean on nostalgia.", "The industry treats this as a campaign.", "Brands like yours rarely do this.", "Many consumer brands skip it."])
+      expect(lint({ emailBody: `${g} ${words(95)}\n\nJeff` }).email.join(" ")).toContain("Generalizes without a source");
+    expect(lint({ emailBody: `Most brands stop there. ${words(95)}\n\nJeff`, sourceText: `${source}. Founder said most brands stop at ads.` }).email).toEqual([]);
+  });
+  it("rejects facts about Jeff that are not in About Jeff", () => {
+    const inputs = { aboutJeff };
+    expect(lintFacts([{ fact: "Worked with Robin Wright to launch Pillow Talk", source: "aboutJeff" }], inputs)).toEqual([]);
+    expect(lintFacts([{ fact: "Has grown several restaurant chains", source: "aboutJeff" }], inputs).join(" ")).toContain("not in About Jeff");
+    expect(lintFacts([{ fact: "Based in Los Angeles", source: "aboutJeff" }], { aboutJeff: "" }).length).toBe(1);
   });
   it("rejects facts that cite an input that was left empty", () => {
     const inputs = { notes: "Sold in Publix", contactRole: "", heavyPaid: false };
