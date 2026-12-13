@@ -1,10 +1,10 @@
-# Activation Index — Product Specification and Marketing Copy
+# Publisher Blueprint — Product Specification and Marketing Copy
 
-Version 1.0 · December 13, 2026 · Website and LinkedIn reference
+Version 1.1 · December 13, 2026 · Website and LinkedIn reference
 
 ## Editorial note
 
-Activation Index is the requested title for this document. The existing product calls its diagnostic score the **Publisher Index**, within **Publisher Blueprint**. This document does not rename the application or introduce a separate index.
+This document describes **Publisher Blueprint**, also referred to as **Audience Blueprint**. **Publisher Index** is its diagnostic score, not the name of the overall product. The document corrects an earlier naming error; it does not rename the application.
 
 The framework includes **six diagnostic archetypes**, called **Publisher Patterns**. These are the six profiles referred to in the request as client personas. They describe an organization's publishing operation, not buyer demographics or personality types.
 
@@ -12,7 +12,7 @@ The earlier draft included unsupported claims about development time, research v
 
 ## 1. Product overview
 
-Publisher Index helps a brand assess the maturity of its publishing operation and identify where to focus next. It combines a weighted 0–100 score across six capability dimensions with one of six Publisher Patterns.
+Publisher Blueprint helps a brand assess the maturity of its publishing operation and identify where to focus next. Its diagnostic combines the weighted 0–100 Publisher Index across six capability dimensions with one of six Publisher Patterns.
 
 The score describes maturity. The pattern identifies the dominant operating constraint. Together, they inform the Publisher Blueprint and its prioritized recommendations.
 
@@ -34,6 +34,7 @@ For brand, marketing, and content leaders evaluating how their organization buil
 
 | Specification | Description |
 | --- | --- |
+| Product | Publisher Blueprint (Audience Blueprint) |
 | Assessment | Publisher Test |
 | Score | Weighted Publisher Index, 0–100 |
 | Capability dimensions | Six |
@@ -100,7 +101,7 @@ Understand how mature your brand's publishing operation is—and what to priorit
 
 ### Description
 
-Publisher Index evaluates your publishing operation across six dimensions: audience, content, distribution, operations, strategy, and alignment.
+Publisher Blueprint helps you understand your publishing operation and prioritize what comes next. Its Publisher Index evaluates six dimensions: audience, content, distribution, operations, strategy, and alignment.
 
 Your 0–100 score shows your maturity level. One of six Publisher Patterns identifies the operating constraint that deserves attention. Together, they help frame a clearer plan for audience development, recurring content, and sustainable publishing operations.
 
@@ -122,9 +123,9 @@ https://blueprint.jeffhallstead.com/test
 
 ## 9. LinkedIn-ready copy
 
-I developed Publisher Index to help brand leaders get a clearer picture of their publishing operation and decide where to focus next.
+I developed Publisher Blueprint to help brand leaders get a clearer picture of their publishing operation and decide where to focus next.
 
-It evaluates six dimensions: audience, content, distribution, operations, strategy, and alignment.
+Its diagnostic, Publisher Index, evaluates six dimensions: audience, content, distribution, operations, strategy, and alignment.
 
 The result is a 0–100 maturity score and one of six diagnostic archetypes, which I call Publisher Patterns:
 
@@ -149,7 +150,7 @@ https://blueprint.jeffhallstead.com/test
 
 ## 10. Publication guardrails
 
-- Use Publisher Index for the existing product unless a separate naming change is approved.
+- Use Publisher Blueprint for the product; Audience Blueprint is an alternate reference to the same product. Use Publisher Index only for its diagnostic score.
 - Describe six Publisher Patterns, not five and not six demographic buyer personas.
 - Distinguish the six scored dimensions from the seven assessment sections.
 - Don't claim research sample sizes, development duration, client results, or validated peer benchmarks without evidence.
