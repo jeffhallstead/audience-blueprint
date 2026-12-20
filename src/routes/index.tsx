@@ -236,9 +236,14 @@ function Landing() {
             <div className="max-w-xl space-y-2">
               <h2 className="text-display text-3xl">Start with the free Publisher Test.</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Answer seven sections and see your score, your maturity level, and where your content
-                operation is leaking audience. When you want the full Blueprint — the executive
-                analysis and sequenced 90-day roadmap — Jeff walks you through it live on a call.
+                Start with the free 12-minute Publisher Test to score your brand across seven operational
+                dimensions and pinpoint where your content spend is leaking audience.
+              </p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Ready to turn your score into a commercial execution plan? Consumer brands deploying
+                $500,000+ annually into content and media can commission The Media Engine Blueprint
+                ($15,000)—a three-week executive sprint delivering a full commercial architecture and
+                sequenced 90-day roadmap walked through live with your leadership team.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
