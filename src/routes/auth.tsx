@@ -35,6 +35,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Publisher Blueprint" },
+      { name: "robots", content: "noindex, follow" },
       { name: "description", content: "Access your Publisher Blueprint assessment, dashboard and 90-day roadmap." },
       { property: "og:title", content: "Sign in — Publisher Blueprint" },
       { property: "og:description", content: "Access your Publisher Blueprint assessment and strategic roadmap." },

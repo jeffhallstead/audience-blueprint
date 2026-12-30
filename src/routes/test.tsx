@@ -161,13 +161,21 @@ function PublicTest() {
     goToStep(step + 1);
   }
 
-  if (!hydrated || authLoading || user) {
+  if (user) {
     return (
       <Shell>
         <div className="flex items-center gap-3 py-24 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          {user ? "Opening your score…" : "Loading the Publisher Test…"}
+          Opening your score…
         </div>
+      </Shell>
+    );
+  }
+
+  if (!hydrated || authLoading) {
+    return (
+      <Shell>
+        <Introduction onStart={beginTest} resumable={resumable} resumeStep={step} disabled />
       </Shell>
     );
   }
@@ -281,10 +289,12 @@ function Introduction({
   onStart,
   resumable,
   resumeStep,
+  disabled,
 }: {
   onStart: () => void;
   resumable: boolean;
   resumeStep: number;
+  disabled?: boolean;
 }) {
   return (
     <div className="space-y-8 py-10">
@@ -311,7 +321,7 @@ function Introduction({
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <Button size="lg" onClick={onStart}>
+        <Button size="lg" onClick={onStart} disabled={disabled}>
           {resumable ? `Resume — section ${Math.min(resumeStep + 1, SECTIONS.length)}` : "Begin the Publisher Test"}
           <ArrowRight className="size-4" aria-hidden />
         </Button>
